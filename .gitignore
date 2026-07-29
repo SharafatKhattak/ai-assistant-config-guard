@@ -1,11 +1,17 @@
 # Python
 __pycache__/
+*.py[cod]
 *.pyc
+*.pyo
+*$py.class
 .venv/
 venv/
+env/
+ENV/
 
 # Environment/secrets
 .env
+.env.*
 *.token
 
 # Generated data outputs (large/derived — track only if you want dataset versioned)
@@ -15,3 +21,57 @@ output/
 # OS/editor junk
 .DS_Store
 .vscode/
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Testing / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+.pytest_cache/
+cover/
+
+# Jupyter / IPython
+.ipynb_checkpoints
+profile_default/
+ipython_config.py
+
+# Tooling caches
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+cython_debug/
+__pypackages__/
+.pdm-python
+.pdm-build/
+.pixi
+
+# Temporary / local files
+tempCodeRunnerFile.py
