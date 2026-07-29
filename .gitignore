@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment/secrets
+.env
+*.token
+
+# Generated data outputs (large/derived — track only if you want dataset versioned)
+output/
+*.csv
+
+# OS/editor junk
+.DS_Store
+.vscode/
