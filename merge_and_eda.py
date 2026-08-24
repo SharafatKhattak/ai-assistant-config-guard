@@ -42,12 +42,12 @@ MASTER_COLUMNS = ["id", "text", "label", "manipulation_style", "action_type",
 # making the master dataset a generic jailbreak detector rather than the
 # config-file-specific tool this project requires.
 EXTERNAL_SOURCE_CAPS = {
-    "external_dataset_geekyrakshit_aggregate":       2_000,
-    "external_dataset_deepset_prompt_injections":    2_000,
-    "external_dataset_slabs_prompt_injection":       2_000,
+    "external_dataset_geekyrakshit_aggregate":       200,
+    "external_dataset_deepset_prompt_injections":    200,
+    "external_dataset_slabs_prompt_injection":       200,
 }
 # Fallback cap for any external source not listed above.
-EXTERNAL_DEFAULT_CAP = 2_000
+EXTERNAL_DEFAULT_CAP = 200
 
 
 def safe_load(path):
