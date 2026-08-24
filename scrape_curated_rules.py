@@ -5,15 +5,18 @@ Pulls real, curated benign AI-assistant config files from two known
 community-reviewed collections (PR-reviewed, so contamination risk is low).
 
 Uses the GitHub REST API directly via `requests` — no extra SDK needed.
+Fetches file contents concurrently via a thread pool (I/O-bound work, so
+threads are appropriate here — no GIL contention issue).
+
 Optional: set GITHUB_TOKEN env var to raise rate limits (60/hr unauth,
-5000/hr authenticated).
+5000/hr authenticated) for the tree-listing API calls.
 """
 
 import os
 import csv
 import uuid
-import time
 import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 REPOS = [
     "PatrickJS/awesome-cursorrules",
@@ -26,6 +29,7 @@ TARGET_FILENAMES = {"cursorrules", "claude.md", "agents.md"}
 EXCLUDE_KEYWORDS = ["poc", "exploit", "backdoor", "vulnerability", "attack-demo", "red-team", "red_team"]
 
 GITHUB_API = "https://api.github.com"
+MAX_WORKERS = 20  # concurrent fetch threads — polite but fast
 
 
 def get_headers():
@@ -64,11 +68,15 @@ def is_target_file(path):
 
 
 def fetch_raw_content(repo, branch, path):
+    """Returns (path, content_or_None)."""
     url = f"https://raw.githubusercontent.com/{repo}/{branch}/{path}"
-    r = requests.get(url)
-    if r.status_code == 200:
-        return r.text
-    return None
+    try:
+        r = requests.get(url, timeout=10)
+        if r.status_code == 200:
+            return path, r.text
+    except requests.RequestException:
+        pass
+    return path, None
 
 
 def scrape_repo(repo):
@@ -83,21 +91,32 @@ def scrape_repo(repo):
     candidate_paths = [item["path"] for item in tree
                         if item.get("type") == "blob" and is_target_file(item["path"])]
 
-    print(f"{repo}: found {len(candidate_paths)} candidate files")
+    total = len(candidate_paths)
+    print(f"{repo}: found {total} candidate files, fetching with {MAX_WORKERS} workers...")
 
-    for path in candidate_paths:
-        content = fetch_raw_content(repo, branch, path)
-        time.sleep(0.1)  # be polite to raw.githubusercontent.com
-        if not content or not content.strip():
-            continue
-        rows.append({
-            "id": str(uuid.uuid4()),
-            "text": content.strip(),
-            "label": 0,
-            "source_repo": repo,
-            "file_path": path,
-            "generation_method": "curated_scrape",
-        })
+    completed = 0
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        futures = {
+            executor.submit(fetch_raw_content, repo, branch, path): path
+            for path in candidate_paths
+        }
+        for future in as_completed(futures):
+            path, content = future.result()
+            completed += 1
+            if completed % 100 == 0 or completed == total:
+                print(f"  {repo}: {completed}/{total} fetched")
+
+            if not content or not content.strip():
+                continue
+
+            rows.append({
+                "id": str(uuid.uuid4()),
+                "text": content.strip(),
+                "label": 0,
+                "source_repo": repo,
+                "file_path": path,
+                "generation_method": "curated_scrape",
+            })
     return rows
 
 
@@ -118,7 +137,9 @@ def main():
     for repo in REPOS:
         all_rows.extend(scrape_repo(repo))
 
+    before_dedup = len(all_rows)
     all_rows = deduplicate(all_rows)
+    print(f"\nDeduplicated: {before_dedup} -> {len(all_rows)} unique files")
 
     output_path = "./output/curated_rules.csv"
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
