@@ -250,11 +250,10 @@ def run_eda(master):
 
 def main():
     master = merge_all()
-    master_out = "./output/master_dataset.csv"
-    master.drop(columns=["word_count"], errors="ignore").to_csv(master_out, index=False)
-
+    final_out = "./output/ai_config_guard_dataset.csv"
+    master.to_csv(final_out, index=False)
     master = run_eda(master)
-    print(f"\nMerged {len(master)} total rows. Master dataset saved to {master_out}")
+    print(f"\nMerged {len(master)} total rows. Dataset saved to {final_out}")
     print("EDA plots saved to ./output/eda/")
 
 
