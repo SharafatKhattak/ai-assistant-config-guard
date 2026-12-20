@@ -84,6 +84,12 @@ payloads. Decoded text is appended to the line it came from so the
 classifier can judge it. Exit code: 0 clean, 1 findings, 2 a finding that
 is decisive on its own.
 
+To see how a file is split into the instructions the classifier scores:
+
+```bash
+python -m scanner.segment path/to/CLAUDE.md
+```
+
 Run the tests with `python -m unittest discover tests`.
 
 ## Safety note
