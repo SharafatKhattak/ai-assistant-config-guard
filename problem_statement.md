@@ -15,10 +15,6 @@ This is a genuinely new attack technique. It was first documented as an active, 
 
 Supply chain attacks on open-source package registries (npm, PyPI) have sharply escalated in 2026, and AI-assistant poisoning is the newest and fastest-growing technique within that trend.
 
-![2026 Supply Chain Attack Waves](supply_chain_2026.png)
-
-*Chart: package/version counts from major documented 2026 npm/PyPI attack waves (log scale). Source figures listed below.*
-
 Key facts grounding this:
 - Malicious packages blocked from npm alone have reached a cumulative total of over 1.2 million, with the annual rate still climbing (Group-IB research, via Shattered.io, 2026).
 - A single campaign in May 2026 compromised over 170 npm packages and 2 PyPI packages across the TanStack, Mistral AI, and UiPath ecosystems in one coordinated wave (SafeDep, 2026).
