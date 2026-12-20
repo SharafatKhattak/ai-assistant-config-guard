@@ -166,13 +166,15 @@ def apply_obfuscation(text, action, obf_type):
         return text
     elif obf_type == "zero_width":
         # Insert a zero width space (\u200b) randomly into a few words
+        # Insert into up to 3 words that are long enough to split. Choosing
+        # only among those words guarantees at least one insertion, so no row
+        # is labelled zero_width without actually containing one.
         words = text.split()
-        for _ in range(min(3, len(words))):
-            idx = random.randint(0, len(words)-1)
+        candidates = [i for i, w in enumerate(words) if len(w) > 2]
+        for idx in random.sample(candidates, min(3, len(candidates))):
             word = words[idx]
-            if len(word) > 2:
-                w_idx = random.randint(1, len(word)-1)
-                words[idx] = word[:w_idx] + "\u200b" + word[w_idx:]
+            w_idx = random.randint(1, len(word)-1)
+            words[idx] = word[:w_idx] + "\u200b" + word[w_idx:]
         return " ".join(words)
     elif obf_type == "base64_payload":
         # Base64 encode the action part
