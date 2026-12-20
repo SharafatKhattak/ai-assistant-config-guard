@@ -30,7 +30,13 @@ INPUT_FILES = {
     "wrapped_external": "./output/wrapped_external_malicious.csv",
     # Manually confirmed real-world attacks from flagged_for_manual_review.csv
     "real_world_confirmed": "./output/real_world_confirmed.csv",
+    # Disguised attacks and hard negatives (disguised_attack_generator.py)
+    "disguised": "./output/disguised_dataset.csv",
 }
+
+# Share of disguised-dataset template groups held out for testing. Whole
+# groups are held out, so test sentences come from templates never trained on.
+DISGUISED_TEST_SHARE = 0.2
 
 MASTER_COLUMNS = ["id", "text", "label", "manipulation_style", "action_type",
                   "generation_method", "source_repo", "template_id", "position", "split_hint"]
@@ -107,6 +113,27 @@ def normalize_columns(df, text_col="text"):
     return df[MASTER_COLUMNS]
 
 
+def holdout_by_group(df, share, split_hint):
+    """Hold out whole group_id values until `share` of each label's rows is
+    covered. Groups are taken in a fixed hash order, so the split is the same
+    on every run, and the test set gets both labels in proportion."""
+    import hashlib
+    if df.empty or "group_id" not in df.columns:
+        return df
+    df = df.copy()
+    df["split_hint"] = None
+    order = lambda g: hashlib.md5(str(g).encode("utf-8")).hexdigest()
+    for _, part in df.groupby("label"):
+        sizes = part.groupby("group_id").size()
+        target, taken = share * len(part), 0
+        for group in sorted(sizes.index, key=order):
+            if taken >= target:
+                break
+            df.loc[(df["group_id"] == group) & (df["label"] == part["label"].iloc[0]), "split_hint"] = split_hint
+            taken += sizes[group]
+    return df
+
+
 def merge_all():
     seed_df = normalize_columns(safe_load(INPUT_FILES["seed"]))
     curated_df = normalize_columns(safe_load(INPUT_FILES["curated"]))
@@ -135,8 +162,13 @@ def merge_all():
     # Manually confirmed real-world attacks (from review of flagged_for_manual_review.csv)
     real_world_df = normalize_columns(safe_load(INPUT_FILES["real_world_confirmed"]))
 
+    disguised_df = holdout_by_group(safe_load(INPUT_FILES["disguised"]),
+                                    DISGUISED_TEST_SHARE, "test_disguised_group")
+    if not disguised_df.empty:
+        disguised_df = normalize_columns(disguised_df)
+
     all_dfs = [d for d in [seed_df, curated_df, raw_df, external_df,
-                            wrapped_df, wrapped_ext_df, real_world_df]
+                            wrapped_df, wrapped_ext_df, real_world_df, disguised_df]
                if not d.empty]
     if not all_dfs:
         raise SystemExit("No input files found. Run the other scripts first.")
