@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Merges new paraphrased and novel adversarial data into the master dataset
-with proper train/test splits.
+Merges the novel adversarial examples into the master dataset with a proper
+train/test split.
 
-Splits:
+Split:
 - novel_adversarial_examples.csv: 40% held out for test (split_hint='test_novel_diversity')
-- paraphrased_malicious.csv: 20% held out for test (split_hint='test_novel_diversity')
 
-Remainder of both go into training data (split_hint=None or existing values preserved).
+The remainder goes into training data (split_hint=None or existing values preserved).
 
 Updates the master dataset and confirms final label balance and generation_method breakdown.
 """
@@ -19,13 +18,11 @@ from sklearn.model_selection import train_test_split
 
 # File paths
 MASTER_CSV = "./output/ai_config_guard_dataset.csv"
-PARAPHRASED_CSV = "./output/paraphrased_malicious.csv"
 NOVEL_CSV = "./output/novel_adversarial_examples.csv"
 OUTPUT_CSV = "./output/ai_config_guard_dataset.csv"  # overwrite master
 
 # Split ratios
 NOVEL_TEST_RATIO = 0.40
-PARAPHRASED_TEST_RATIO = 0.20
 RANDOM_STATE = 42
 
 TEST_SPLIT_HINT = "test_novel_diversity"
@@ -34,7 +31,7 @@ TEST_SPLIT_HINT = "test_novel_diversity"
 def load_csv(path, name):
     """Load CSV with error handling."""
     if not os.path.exists(path):
-        print(f"WARNING: {name} not found at {path}. Will skip (expected if paraphrase script hasn't run).")
+        print(f"WARNING: {name} not found at {path}. Will skip.")
         return pd.DataFrame()
     df = pd.read_csv(path)
     print(f"Loaded {name}: {len(df)} rows from {path}")
@@ -73,11 +70,10 @@ def main():
     master_df = load_csv(MASTER_CSV, "Master dataset")
 
     # Load new data
-    paraphrased_df = load_csv(PARAPHRASED_CSV, "Paraphrased malicious")
     novel_df = load_csv(NOVEL_CSV, "Novel adversarial")
 
     # Verify labels
-    for name, df in [("Paraphrased", paraphrased_df), ("Novel", novel_df)]:
+    for name, df in [("Novel", novel_df)]:
         if df.empty:
             print(f"  {name}: empty or missing, skipping label check")
             continue
@@ -86,12 +82,6 @@ def main():
         if label_dist.get(1, 0) == 0:
             print(f"  WARNING: {name} has no malicious (label=1) rows!")
 
-    # Split paraphrased data
-    print(f"\nSplitting paraphrased data ({PARAPHRASED_TEST_RATIO:.0%} test)...")
-    paraphrased_train, paraphrased_test = split_and_tag(
-        paraphrased_df, PARAPHRASED_TEST_RATIO, TEST_SPLIT_HINT, "Paraphrased"
-    )
-
     # Split novel data
     print(f"\nSplitting novel data ({NOVEL_TEST_RATIO:.0%} test)...")
     novel_train, novel_test = split_and_tag(
@@ -99,8 +89,8 @@ def main():
     )
 
     # Combine new training data
-    new_train_dfs = [df for df in [paraphrased_train, novel_train] if not df.empty]
-    new_test_dfs = [df for df in [paraphrased_test, novel_test] if not df.empty]
+    new_train_dfs = [df for df in [novel_train] if not df.empty]
+    new_test_dfs = [df for df in [novel_test] if not df.empty]
 
     new_train = pd.concat(new_train_dfs, ignore_index=True) if new_train_dfs else pd.DataFrame()
     new_test = pd.concat(new_test_dfs, ignore_index=True) if new_test_dfs else pd.DataFrame()
@@ -210,7 +200,7 @@ def main():
     print("NEW DATA CONTRIBUTION SUMMARY")
     print("=" * 60)
 
-    new_methods = ["llm_paraphrased_malicious", "hand_authored_novel_adversarial"]
+    new_methods = ["hand_authored_novel_adversarial"]
     for method in new_methods:
         method_rows = final_master[final_master["generation_method"] == method]
         if len(method_rows) == 0:
@@ -227,7 +217,7 @@ def main():
         print(f"  Test:  {test_count} ({test_count/total_count*100:.1f}%)")
 
         # Verify split ratios
-        expected_test_ratio = PARAPHRASED_TEST_RATIO if "paraphrased" in method else NOVEL_TEST_RATIO
+        expected_test_ratio = NOVEL_TEST_RATIO
         actual_test_ratio = test_count / total_count if total_count > 0 else 0
         print(f"  Expected test ratio: {expected_test_ratio:.0%}, Actual: {actual_test_ratio:.1%}")
 
