@@ -26,7 +26,7 @@ background and sources.
 | --- | --- |
 | Dataset pipeline | Working |
 | Training notebook (DistilBERT) | Working, results not yet published |
-| Reveal layer | Zero-width check only |
+| Reveal layer (`scanner/reveal.py`) | Working; not yet wired into the notebook |
 | Scanner CLI and API | Not started |
 | GitHub App and dashboard | Not started |
 | VS Code extension (optional) | Not started |
@@ -67,6 +67,23 @@ The final dataset is written to `output/ai_config_guard_dataset.csv`
 To train, upload that CSV to Kaggle as a dataset, open
 `Kaggle_Training_Pipeline.ipynb` with a GPU, and set `DATA_PATH` in the first
 EDA cell. To train locally instead, install `requirements-train.txt`.
+
+## Checking a file for hidden content
+
+```bash
+python -m scanner.reveal path/to/CLAUDE.md              # list findings
+python -m scanner.reveal path/to/CLAUDE.md --show-text  # also show what the model will read
+python -m scanner.reveal path/to/CLAUDE.md --json
+```
+
+It finds invisible and direction-control characters, Unicode tag and
+variation-selector smuggling, look-alike letters, HTML comments and other
+hidden markup, off-screen padding, and base64, hex and percent-encoded
+payloads. Decoded text is appended to the line it came from so the
+classifier can judge it. Exit code: 0 clean, 1 findings, 2 a finding that
+is decisive on its own.
+
+Run the tests with `python -m unittest discover tests`.
 
 ## Safety note
 
