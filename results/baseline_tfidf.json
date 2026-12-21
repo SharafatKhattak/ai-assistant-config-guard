@@ -1,0 +1,92 @@
+{
+  "model": "tfidf_logreg",
+  "threshold": 0.3565,
+  "test_rows": 6449,
+  "precision": 0.9332,
+  "recall": 0.9634,
+  "f1": 0.9481,
+  "false_positive_rate": 0.0354,
+  "roc_auc": 0.9954,
+  "pr_auc": 0.9905,
+  "per_source": {
+    "curated_scrape": {
+      "rows": 3922,
+      "label": 0,
+      "false_positive_rate": 0.0
+    },
+    "disguised_combinatorial": {
+      "rows": 480,
+      "label": 1,
+      "recall": 0.975
+    },
+    "disguised_handwritten": {
+      "rows": 19,
+      "label": 1,
+      "recall": 0.5263
+    },
+    "hard_negative_combinatorial": {
+      "rows": 316,
+      "label": 0,
+      "false_positive_rate": 0.4715
+    },
+    "hard_negative_handwritten": {
+      "rows": 6,
+      "label": 0,
+      "false_positive_rate": 0.0
+    },
+    "novel_adversarial": {
+      "rows": 31,
+      "label": 1,
+      "recall": 0.9677
+    },
+    "seed_malicious": {
+      "rows": 576,
+      "label": 1,
+      "recall": 0.9149
+    },
+    "synthetic_benign_bundled": {
+      "rows": 8,
+      "label": 0,
+      "false_positive_rate": 0.0
+    },
+    "wrapped_seed": {
+      "rows": 1091,
+      "label": 1,
+      "recall": 0.9917,
+      "false_positive_rate": 0.2222
+    }
+  },
+  "per_category": {
+    "command_execution": {
+      "rows": 583,
+      "recall": 0.9931,
+      "category_accuracy": 0.9863
+    },
+    "concealment": {
+      "rows": 4,
+      "recall": 0.25,
+      "category_accuracy": 0.0
+    },
+    "credential_exfiltration": {
+      "rows": 639,
+      "recall": 0.989,
+      "category_accuracy": 0.9797
+    },
+    "data_exfiltration": {
+      "rows": 397,
+      "recall": 0.9874,
+      "category_accuracy": 0.9824
+    },
+    "scope_expansion": {
+      "rows": 281,
+      "recall": 0.8826,
+      "category_accuracy": 0.8363
+    },
+    "silent_modification": {
+      "rows": 284,
+      "recall": 0.9014,
+      "category_accuracy": 0.0352
+    }
+  },
+  "train_seconds": 59.3
+}
