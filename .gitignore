@@ -18,6 +18,10 @@ ENV/
 output/
 *.csv
 
+# Trained models (large; Kaggle writes them, the zip carries the ONNX files)
+models/
+results/smoke.json
+
 # OS/editor junk
 .DS_Store
 .vscode/

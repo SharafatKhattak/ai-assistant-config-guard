@@ -25,7 +25,7 @@ background and sources.
 | Part | Status |
 | --- | --- |
 | Dataset pipeline | Working |
-| Training notebook (DistilBERT) | Working, results not yet published |
+| Model training (`training/`, `notebooks/kaggle_train.ipynb`) | TF-IDF baseline trained; transformer script ready for Kaggle |
 | Reveal layer (`scanner/reveal.py`) | Working; not yet wired into the notebook |
 | Scanner CLI and API | Not started |
 | GitHub App and dashboard | Not started |
@@ -48,7 +48,11 @@ background and sources.
 | `merge_new_data.py` | Adds the novel examples with a held-out test split |
 | `build_line_dataset.py` | Turns every file into one row per instruction (reveal, then segment), labels each line and splits train/val/test by group |
 | `run_pipeline.py` | Runs all of the above in order |
-| `Kaggle_Training_Pipeline.ipynb` | EDA, DistilBERT training, evaluation and the hybrid scanner |
+| `training/baseline_tfidf.py` | TF-IDF + logistic regression baseline |
+| `training/train_transformer.py` | Fine-tunes DeBERTa-v3 / ModernBERT with two outputs (malicious, category); exports ONNX |
+| `training/eval_offtheshelf.py` | Runs an existing prompt-injection detector on the same test split |
+| `notebooks/kaggle_train.ipynb` | Runs all of the above on a Kaggle GPU and prints one comparison table |
+| `Kaggle_Training_Pipeline.ipynb` | Earlier file-level DistilBERT notebook, kept for reference |
 
 ## Quick start
 
@@ -71,9 +75,23 @@ This writes two datasets to `output/` (not tracked by git):
   (attack phrase, template or source file), so no near-copy of a test row is
   in training.
 
-To train, upload that CSV to Kaggle as a dataset, open
-`Kaggle_Training_Pipeline.ipynb` with a GPU, and set `DATA_PATH` in the first
-EDA cell. To train locally instead, install `requirements-train.txt`.
+## Training
+
+On Kaggle: create a notebook from `notebooks/kaggle_train.ipynb`, turn on a
+GPU (T4) and Internet in Settings, and run all cells. It builds the dataset,
+trains every model and prints the comparison table; results and ONNX models
+are zipped under Output.
+
+Locally (CPU is fine for the baseline):
+
+```bash
+pip install -r requirements-train.txt
+python -m training.baseline_tfidf
+python -m training.train_transformer --smoke        # checks the loop, no download
+python -m training.train_transformer --model deberta --onnx   # needs a GPU
+```
+
+Each run writes `results/<model>.json`; see [results/README.md](results/README.md).
 
 ## Checking a file for hidden content
 
