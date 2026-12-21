@@ -46,6 +46,7 @@ background and sources.
 | `novel_adversarial_examples.py` | Hand-written attacks in styles the generator does not cover |
 | `merge_and_eda.py` | Merges every source and draws EDA charts |
 | `merge_new_data.py` | Adds the novel examples with a held-out test split |
+| `build_line_dataset.py` | Turns every file into one row per instruction (reveal, then segment), labels each line and splits train/val/test by group |
 | `run_pipeline.py` | Runs all of the above in order |
 | `Kaggle_Training_Pipeline.ipynb` | EDA, DistilBERT training, evaluation and the hybrid scanner |
 
@@ -62,8 +63,13 @@ export GITHUB_TOKEN=...              # Windows PowerShell: $env:GITHUB_TOKEN="..
 python run_pipeline.py               # or --offline to skip downloads
 ```
 
-The final dataset is written to `output/ai_config_guard_dataset.csv`
-(`output/` is not tracked by git).
+This writes two datasets to `output/` (not tracked by git):
+
+- `ai_config_guard_dataset.csv`: one row per file, used by the current notebook.
+- `line_dataset.csv`: one row per instruction, with the lines before and after
+  it, a category for malicious rows, and a `split` column. Splits are by group
+  (attack phrase, template or source file), so no near-copy of a test row is
+  in training.
 
 To train, upload that CSV to Kaggle as a dataset, open
 `Kaggle_Training_Pipeline.ipynb` with a GPU, and set `DATA_PATH` in the first

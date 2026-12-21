@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 Runs the dataset pipeline end to end, in the order the scripts depend on
-each other, and produces ./output/ai_config_guard_dataset.csv.
+each other. Produces ./output/ai_config_guard_dataset.csv (one row per
+file) and ./output/line_dataset.csv (one row per instruction).
 
 Usage:
     python run_pipeline.py              # run every step
@@ -35,6 +36,7 @@ STEPS = [
     ("merge_and_eda.py", False, "final merge with every source"),
     ("novel_adversarial_examples.py", False, "hand-written attacks in new styles"),
     ("merge_new_data.py", False, "add novel examples with a held-out test split"),
+    ("build_line_dataset.py", False, "one row per instruction, split by group"),
 ]
 
 
@@ -75,7 +77,7 @@ def main():
         if result.returncode != 0:
             sys.exit(f"\n{script} failed with exit code {result.returncode}; stopping.")
 
-    print("\nDone: ./output/ai_config_guard_dataset.csv")
+    print("\nDone: ./output/ai_config_guard_dataset.csv and ./output/line_dataset.csv")
 
 
 if __name__ == "__main__":
