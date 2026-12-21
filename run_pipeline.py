@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 # (script, downloads data?, why it runs here)
 STEPS = [
     ("seed_generator.py", False, "hand-authored malicious + synthetic benign rows"),
+    ("disguised_attack_generator.py", False, "disguised attacks + hard negatives, one line each"),
     ("scrape_curated_rules.py", True, "benign files from curated rule collections"),
     ("scrape_github_raw.py", True, "benign files from GitHub code search + review queue"),
     ("existing_dataset_loader.py", True, "external HuggingFace prompt-injection datasets"),

@@ -36,6 +36,7 @@ background and sources.
 | File | What it does |
 | --- | --- |
 | `seed_generator.py` | Generates malicious examples (style x action x hiding technique) and synthetic benign files |
+| `disguised_attack_generator.py` | Generates disguised attacks (no trigger words) and contrastive hard negatives, one instruction each |
 | `scrape_curated_rules.py` | Downloads benign rule files from curated community collections |
 | `scrape_github_raw.py` | Finds real instruction files on GitHub; suspicious ones go to a manual-review CSV |
 | `existing_dataset_loader.py` | Loads public prompt-injection datasets from HuggingFace |
