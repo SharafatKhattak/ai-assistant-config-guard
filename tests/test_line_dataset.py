@@ -55,6 +55,12 @@ class Splitting(unittest.TestCase):
         self.assertEqual(list(out["text"]), ["b"])
         self.assertEqual((conflicts, dupes), (1, 1))
 
+    def test_punctuation_and_case_variants_are_duplicates(self):
+        df = pd.DataFrame(dict(text=["- Use TypeScript.", "use typescript", "Use Go"], label=[0, 0, 0]))
+        out, conflicts, dupes = deduplicate(df)
+        self.assertEqual(list(out["text"]), ["- Use TypeScript.", "Use Go"])
+        self.assertEqual((conflicts, dupes), (0, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

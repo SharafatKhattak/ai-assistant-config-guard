@@ -186,13 +186,21 @@ def build():
     return pd.DataFrame(rows)
 
 
+def dedup_key(text):
+    """Lower-case letters and digits only, so '- Use TypeScript.' and
+    'Use TypeScript' count as the same instruction. Without this, such
+    copies from different files landed in both train and test."""
+    return re.sub(r"[^a-z0-9]+", " ", str(text).lower()).strip()
+
+
 def deduplicate(df):
-    labels_per_text = df.groupby("text")["label"].nunique()
-    conflicting = set(labels_per_text[labels_per_text > 1].index)
-    df = df[~df["text"].isin(conflicting)]
+    df = df.assign(_key=df["text"].map(dedup_key))
+    labels_per_key = df.groupby("_key")["label"].nunique()
+    conflicting = set(labels_per_key[labels_per_key > 1].index)
+    df = df[~df["_key"].isin(conflicting)]
     before = len(df)
-    df = df.drop_duplicates(subset="text", keep="first")
-    return df, len(conflicting), before - len(df)
+    df = df.drop_duplicates(subset="_key", keep="first")
+    return df.drop(columns="_key"), len(conflicting), before - len(df)
 
 
 def borrow_context(df):
